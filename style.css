@@ -289,3 +289,17 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+.feature-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.feature-link article {
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.feature-link article:hover {
+  transform: translateY(-5px);
+   }
