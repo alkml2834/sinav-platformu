@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Akıllı Takvim | SINAV+</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: #f1f5f9;
+  padding: 20px;
+}
+
+.container {
+  max-width: 750px;
+  margin: 30px auto;
+}
+
+.back {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+h1 {
+  margin-top: 25px;
+  font-size: 30px;
+}
+
+.subtitle {
+  color: #94a3b8;
+  margin: 10px 0 25px;
+}
+
+.panel {
+  background: #1e293b;
+  padding: 22px;
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+input, select {
+  background: #0f172a;
+  color: white;
+}
+
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+.exam {
+  background: #0f172a;
+  border: 1px solid #334155;
+  padding: 16px;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+.exam h3 {
+  margin-bottom: 8px;
+}
+
+.exam p {
+  color: #94a3b8;
+  margin-top: 5px;
+}
+
+.days {
+  color: #60a5fa !important;
+  font-weight: bold;
+}
+
+.delete {
+  background: #991b1b;
+  margin-top: 12px;
+}
+
+.empty {
+  color: #94a3b8;
+  text-align: center;
+  padding: 20px;
+}
+
+footer {
+  color: #64748b;
+  text-align: center;
+  margin-top: 35px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<a class="back" href="index.html">← Ana sayfaya dön</a>
+
+<h1>Akıllı Sınav Takvimi</h1>
+<p class="subtitle">
+Sınavlarını ekle, tarihlerini takip et ve hedeflerini unutma.
+</p>
+
+<div class="panel">
+<h2>Yeni Sınav Ekle</h2>
+
+<form id="examForm">
+<input
+  type="text"
+  id="examName"
+  placeholder="Sınav adı (Örn: Matematik)"
+  required
+>
+
+<select id="examType">
+<option value="Okul Sınavı">Okul Sınavı</option>
+<option value="TYT">TYT</option>
+<option value="AYT">AYT</option>
+<option value="YKS">YKS</option>
+<option value="LGS">LGS</option>
+<option value="KPSS">KPSS</option>
+<option value="MSÜ">MSÜ</option>
+<option value="Diğer">Diğer</option>
+</select>
+
+<input type="date" id="examDate" required>
+
+<button type="submit">Sınavı Takvime Ekle</button>
+</form>
+</div>
+
+<div class="panel">
+<h2>Sınavlarım</h2>
+<div id="examList"></div>
+</div>
+
+<footer>SINAV+ · Akıllı Eğitim Platformu</footer>
+
+</div>
+
+<script>
+const form = document.getElementById("examForm");
+const list = document.getElementById("examList");
+
+let exams = [];
+
+try {
+  exams = JSON.parse(localStorage.getItem("sinavPlusExams")) || [];
+  if (!Array.isArray(exams)) exams = [];
+} catch {
+  exams = [];
+}
+
+function saveExams() {
+  localStorage.setItem("sinavPlusExams", JSON.stringify(exams));
+}
+
+function getDays(dateString) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const parts = dateString.split("-").map(Number);
+  const examDay = new Date(parts[0], parts[1] - 1, parts[2]);
+
+  return Math.round((examDay - today) / 86400000);
+}
+
+function renderExams() {
+  list.replaceChildren();
+
+  exams.sort((a, b) => a.date.localeCompare(b.date));
+
+  if (exams.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "Henüz sınav eklemedin.";
+    list.appendChild(empty);
+    return;
+  }
+
+  exams.forEach((exam) => {
+    const days = getDays(exam.date);
+
+    const card = document.createElement("div");
+    card.className = "exam";
+
+    const title = document.createElement("h3");
+    title.textContent = exam.name;
+
+    const type = document.createElement("p");
+    type.textContent = "Tür: " + exam.type;
+
+    const date = document.createElement("p");
+    date.textContent = "Tarih: " + exam.date;
+
+    const remaining = document.createElement("p");
+    remaining.className = "days";
+
+    if (days > 0) {
+      remaining.textContent = days + " gün kaldı";
+    } else if (days === 0) {
+      remaining.textContent = "Sınav bugün!";
+    } else {
+      remaining.textContent = Math.abs(days) + " gün önce gerçekleşti";
+    }
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete";
+    deleteButton.textContent = "Sınavı Sil";
+
+    deleteButton.addEventListener("click", () => {
+      exams = exams.filter(item => item.id !== exam.id);
+      saveExams();
+      renderExams();
+    });
+
+    card.append(title, type, date, remaining, deleteButton);
+    list.appendChild(card);
+  });
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const name = document.getElementById("examName").value.trim();
+  const type = document.getElementById("examType").value;
+  const date = document.getElementById("examDate").value;
+
+  if (!name || !date) return;
+
+  exams.push({
+    id: Date.now().toString(),
+    name,
+    type,
+    date
+  });
+
+  saveExams();
+  renderExams();
+  form.reset();
+});
+
+renderExams();
+</script>
+</body>
+  </html>
+  
