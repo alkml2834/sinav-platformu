@@ -168,14 +168,43 @@ Sınavlarını ekle, tarihlerini takip et ve hedeflerini unutma.
 const form = document.getElementById("examForm");
 const list = document.getElementById("examList");
 
-let exams = [];
+  let exams = [];
 
-try {
-  exams = JSON.parse(localStorage.getItem("sinavPlusExams")) || [];
-  if (!Array.isArray(exams)) exams = [];
-} catch {
-  exams = [];
-}
+async function loadExams() {
+  const { data: { user }, error: userError } =
+    await window.supabaseClient.auth.getUser();
+
+  if (userError) {
+    console.error(userError);
+    return;
+  }
+
+  if (!user) {
+    alert("Sınav takvimini kullanmak için giriş yapmalısın.");
+    window.location.href = "giris.html";
+    return;
+  }
+
+  const { data, error } = await window.supabaseClient
+    .from("user_exams")
+    .select("*")
+    .order("exam_date", { ascending: true });
+
+  if (error) {
+    console.error("Sınavlar yüklenemedi:", error);
+    alert("Sınavlar yüklenemedi: " + error.message);
+    return;
+  }
+
+  exams = data.map(item => ({
+    id: item.id,
+    name: item.exam_name,
+    type: item.exam_type,
+    date: item.exam_date
+  }));
+
+  renderExams();
+         }
 
 function saveExams() {
   localStorage.setItem("sinavPlusExams", JSON.stringify(exams));
@@ -233,18 +262,27 @@ function renderExams() {
     deleteButton.className = "delete";
     deleteButton.textContent = "Sınavı Sil";
 
-    deleteButton.addEventListener("click", () => {
-      exams = exams.filter(item => item.id !== exam.id);
-      saveExams();
-      renderExams();
-    });
+    deleteButton.addEventListener("click", async () => {
+  const { error } = await window.supabaseClient
+    .from("user_exams")
+    .delete()
+    .eq("id", exam.id);
+
+  if (error) {
+    alert("Sınav silinemedi: " + error.message);
+    return;
+  }
+
+  exams = exams.filter(item => item.id !== exam.id);
+  renderExams();
+});
 
     card.append(title, type, date, remaining, deleteButton);
     list.appendChild(card);
   });
 }
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const name = document.getElementById("examName").value.trim();
@@ -253,19 +291,33 @@ form.addEventListener("submit", (event) => {
 
   if (!name || !date) return;
 
-  exams.push({
-    id: Date.now().toString(),
-    name,
-    type,
-    date
-  });
+  const { data: { user }, error: userError } =
+    await window.supabaseClient.auth.getUser();
 
-  saveExams();
-  renderExams();
+  if (userError || !user) {
+    alert("Önce giriş yapmalısın.");
+    return;
+  }
+
+  const { error } = await window.supabaseClient
+    .from("user_exams")
+    .insert({
+      user_id: user.id,
+      exam_name: name,
+      exam_type: type,
+      exam_date: date
+    });
+
+  if (error) {
+    alert("Sınav eklenemedi: " + error.message);
+    return;
+  }
+
   form.reset();
+  await loadExams();
 });
 
-renderExams();
+loadExams();
 </script>
 </body>
   </html>
