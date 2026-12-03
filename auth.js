@@ -4,14 +4,19 @@
 const auth = window.supabaseClient.auth;
 
 // Yeni hesap oluşturma
-async function registerUser(email, password) {
+async function registerUser(email, password, fullName, username) {
   const { data, error } = await auth.signUp({
     email: email,
-    password: password
+    password: password,
+    options: {
+      data: {
+        full_name: fullName,
+        username: username
+      }
+    }
   });
 
   if (error) throw error;
-
   return data;
 }
 
