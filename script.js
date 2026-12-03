@@ -23,8 +23,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (loginButton) {
     loginButton.addEventListener("click", () => {
-      alert("Üyelik sistemi yakında aktif olacak!");
-    });
+  window.location.href = "giris.html";
+});
   }
 
   // Sistem durumu
