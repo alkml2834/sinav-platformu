@@ -90,6 +90,25 @@ a {
 <p id="description">Sınavlarını takip etmek için hesabına giriş yap.</p>
 
 <form id="authForm">
+
+<input
+  type="text"
+  id="fullName"
+  placeholder="Adın ve soyadın"
+  autocomplete="name"
+  maxlength="60"
+>
+
+<input
+  type="text"
+  id="username"
+  placeholder="Kullanıcı adın"
+  autocomplete="username"
+  minlength="3"
+  maxlength="20"
+  pattern="[a-zA-Z0-9_]+"
+>
+  
 <input
   type="email"
   id="email"
@@ -169,9 +188,23 @@ form.addEventListener("submit", async (event) => {
 
   try {
     if (isRegister) {
-      await window.SINAV_AUTH.registerUser(email, password);
-      message.textContent =
-        "Kayıt isteği başarılı. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et.";
+     const fullName = document.getElementById("fullName").value.trim();
+const username = document.getElementById("username").value.trim();
+
+if (!fullName || !username) {
+  message.textContent = "Ad soyad ve kullanıcı adı zorunludur.";
+  return;
+}
+
+await window.SINAV_AUTH.registerUser(
+  email,
+  password,
+  fullName,
+  username
+);
+
+message.textContent =
+  "Kayıt başarılı. E-posta doğrulaması için gelen kutunu kontrol et.";
     } else {
       await window.SINAV_AUTH.loginUser(email, password);
       message.textContent = "Giriş başarılı. Ana sayfaya yönlendiriliyorsun.";
