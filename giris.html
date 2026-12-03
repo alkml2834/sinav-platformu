@@ -1,1 +1,190 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Giriş Yap | SINAV+</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  background: #1e293b;
+  padding: 28px;
+  border-radius: 16px;
+}
+
+.logo {
+  color: white;
+  font-size: 27px;
+  font-weight: bold;
+  margin-bottom: 25px;
+}
+
+.logo span { color: #60a5fa; }
+
+h1 { font-size: 25px; }
+
+p { color: #94a3b8; line-height: 1.5; }
+
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 13px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+input {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: white;
+}
+
+button {
+  background: #2563eb;
+  border: none;
+  color: white;
+  font-weight: bold;
+}
+
+.switch {
+  background: transparent;
+  border: 1px solid #475569;
+}
+
+#message {
+  font-size: 14px;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: #60a5fa;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="logo">SINAV<span>+</span></div>
+
+<h1 id="title">Hesabına giriş yap</h1>
+<p id="description">Sınavlarını takip etmek için hesabına giriş yap.</p>
+
+<form id="authForm">
+<input
+  type="email"
+  id="email"
+  placeholder="E-posta adresin"
+  autocomplete="email"
+  required
+>
+
+<input
+  type="password"
+  id="password"
+  placeholder="Şifren"
+  autocomplete="current-password"
+  minlength="6"
+  required
+>
+
+<button type="submit" id="submitBtn">Giriş Yap</button>
+</form>
+
+<button class="switch" id="switchBtn" type="button">
+Hesabın yok mu? Üye Ol
+</button>
+
+<div id="message" role="status" aria-live="polite"></div>
+
+<p><a href="index.html">← Ana sayfaya dön</a></p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="auth.js"></script>
+
+<script>
+let isRegister = false;
+
+const form = document.getElementById("authForm");
+const message = document.getElementById("message");
+const switchBtn = document.getElementById("switchBtn");
+
+switchBtn.addEventListener("click", () => {
+  isRegister = !isRegister;
+
+  document.getElementById("title").textContent =
+    isRegister ? "Yeni hesap oluştur" : "Hesabına giriş yap";
+
+  document.getElementById("description").textContent =
+    isRegister ? "SINAV+ ailesine katıl." : "Sınavlarını takip etmek için giriş yap.";
+
+  document.getElementById("submitBtn").textContent =
+    isRegister ? "Üye Ol" : "Giriş Yap";
+
+  switchBtn.textContent =
+    isRegister ? "Zaten hesabın var mı? Giriş Yap" : "Hesabın yok mu? Üye Ol";
+
+  document.getElementById("password").autocomplete =
+    isRegister ? "new-password" : "current-password";
+
+  message.textContent = "";
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const submitBtn = document.getElementById("submitBtn");
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "İşleniyor...";
+  message.textContent = "";
+
+  try {
+    if (isRegister) {
+      await window.SINAV_AUTH.registerUser(email, password);
+      message.textContent =
+        "Kayıt isteği başarılı. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et.";
+    } else {
+      await window.SINAV_AUTH.loginUser(email, password);
+      message.textContent = "Giriş başarılı. Ana sayfaya yönlendiriliyorsun.";
+
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 1000);
+    }
+  } catch (error) {
+    message.textContent = "İşlem başarısız: " + error.message;
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = isRegister ? "Üye Ol" : "Giriş Yap";
+  }
+});
+</script>
+
+</body>
+  </html>
+  
