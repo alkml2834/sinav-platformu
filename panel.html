@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SINAV+ | Kullanıcı Paneli</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.panel-container {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.welcome {
+  background: linear-gradient(135deg, #142c50, #1765b5);
+  padding: 30px;
+  border-radius: 16px;
+  margin-bottom: 25px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.dashboard-card {
+  background: #14213a;
+  border: 1px solid #263d5d;
+  padding: 22px;
+  border-radius: 14px;
+}
+
+.dashboard-card h3 {
+  margin-top: 0;
+}
+
+.dashboard-card a {
+  color: #70b5ff;
+  text-decoration: none;
+}
+
+#logout {
+  background: #d94444;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="panel-container">
+
+  <div class="welcome">
+    <h1>SINAV+ Kontrol Paneli</h1>
+    <p>Hoş geldin, <span id="user-email">Yükleniyor...</span></p>
+    <p>Akademik hedeflerini buradan takip edebilirsin.</p>
+    <button id="logout">Çıkış Yap</button>
+  </div>
+
+  <div class="dashboard-grid">
+
+    <div class="dashboard-card">
+      <h3>📅 Sınavlarım</h3>
+      <p>Sınavlarını ve kalan süreleri takip et.</p>
+      <a href="takvim.html">Takvime Git →</a>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>🎯 Hedeflerim</h3>
+      <p>Hazırlandığın sınavları ve hedeflerini belirle.</p>
+      <a href="#">Yakında</a>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>📚 Derslerim</h3>
+      <p>Derslerini ve konu ilerlemeni takip et.</p>
+      <a href="#">Yakında</a>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>📝 Çalışma Planım</h3>
+      <p>Günlük çalışma görevlerini düzenle.</p>
+      <a href="#">Yakında</a>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>📊 Performansım</h3>
+      <p>Test sonuçlarını ve gelişimini incele.</p>
+      <a href="#">Yakında</a>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="auth.js"></script>
+
+<script>
+async function initPanel() {
+  const { data: { user }, error } =
+    await window.supabaseClient.auth.getUser();
+
+  if (error || !user) {
+    window.location.href = "giris.html";
+    return;
+  }
+
+  document.getElementById("user-email").textContent = user.email;
+}
+
+document.getElementById("logout").addEventListener("click", async () => {
+  await window.SINAV_AUTH.logoutUser();
+  window.location.href = "index.html";
+});
+
+initPanel();
+</script>
+
+</body>
+  </html>
+  
