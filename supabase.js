@@ -1,5 +1,5 @@
 
-const SUPABASE_URL = "https://twugmmshssepvdowtjxi.supabase.com";
+const SUPABASE_URL = "https://twugmmshssepvdowtjxi.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Earsgtx_7nvclfQvkTTZPA_LmBVex6S";
 
 window.supabaseClient = window.supabase.createClient(
