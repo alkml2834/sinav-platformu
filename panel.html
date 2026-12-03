@@ -116,7 +116,20 @@ async function initPanel() {
     return;
   }
 
-  document.getElementById("user-email").textContent = user.email;
+  const { data: profile, error: profileError } =
+  await window.supabaseClient
+    .from("profiles")
+    .select("full_name, username")
+    .eq("id", user.id)
+    .single();
+
+if (profileError) {
+  console.error("Profil yüklenemedi:", profileError);
+  document.getElementById("user-email").textContent = "Kullanıcı";
+} else {
+  document.getElementById("user-email").textContent =
+    profile.full_name || profile.username || "Kullanıcı";
+  }
 }
 
 document.getElementById("logout").addEventListener("click", async () => {
