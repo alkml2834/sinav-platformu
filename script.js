@@ -30,4 +30,30 @@ document.addEventListener("DOMContentLoaded", () => {
   // Sistem durumu
   console.log("SINAV+ hazır.");
 });
-      
+ // SINAV+ Kullanıcı Durumu
+
+async function updateUserArea() {
+  const userArea = document.getElementById("user-area");
+
+  if (!userArea || !window.SINAV_AUTH) return;
+
+  try {
+    const user = await window.SINAV_AUTH.getCurrentUser();
+
+    if (user) {
+      userArea.innerHTML = `
+        <span class="user-email">${user.email}</span>
+        <button id="logout-btn" class="login">Çıkış Yap</button>
+      `;
+
+      document.getElementById("logout-btn").addEventListener("click", async () => {
+        await window.SINAV_AUTH.logoutUser();
+        window.location.reload();
+      });
+    }
+  } catch (error) {
+    console.error("Kullanıcı kontrol hatası:", error);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", updateUserArea);     
